@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr Yang</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --fg: #f0f0f0;
+      --mid: rgba(255,255,255,0.4);
+      --accent: #fff;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 300;
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    /* ── SLIDESHOW ── */
+    .slides {
+      position: fixed;
+      inset: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Vignette */
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 45%),
+        linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 30%),
+        linear-gradient(to right, rgba(0,0,0,0.15) 0%, transparent 40%);
+    }
+
+    /* ── UI LAYER ── */
+    .ui {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 36px 48px;
+      pointer-events: auto;
+    }
+
+    .logo {
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .top-links {
+      display: flex;
+      gap: 32px;
+    }
+
+    .top-links a {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .top-links a:hover { color: #fff; }
+
+    /* Bottom bar */
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 36px 48px;
+      pointer-events: auto;
+    }
+
+    /* Caption */
+    .caption {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .caption-title {
+      font-size: 1.5rem;
+      font-weight: 200;
+      letter-spacing: 0.04em;
+      color: #fff;
+      transition: opacity 0.4s;
+    }
+
+    .caption-meta {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+
+    /* Counter + nav */
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .counter {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .arrows {
+      display: flex;
+      gap: 16px;
+    }
+
+    .arrow-btn {
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.7);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      backdrop-filter: blur(4px);
+    }
+    .arrow-btn:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.5);
+      color: #fff;
+    }
+
+    /* Progress bar */
+    .progress {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: rgba(255,255,255,0.15);
+      width: 100%;
+      z-index: 20;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #fff;
+      transition: width 0.5s ease;
+    }
+
+    /* Thumbnail strip */
+    .thumbs {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    .thumb {
+      width: 36px;
+      height: 24px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.35;
+      transition: opacity 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb.active {
+      opacity: 1;
+      border-color: rgba(255,255,255,0.6);
+    }
+
+    .thumb:hover { opacity: 0.75; }
+
+    /* Keyboard hint */
+    .hint {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+      pointer-events: none;
+      transition: opacity 1s;
+      z-index: 5;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .top-bar, .bottom-bar { padding: 24px 28px; }
+      .caption-title { font-size: 1.1rem; }
+      .thumbs { bottom: 80px; }
+      .thumb { width: 28px; height: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="slides" id="slides"></div>
+
+<div class="ui">
+  <div class="top-bar">
+    <a class="logo" href="#">Mr Yang</a>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="caption">
+      <div class="caption-title" id="captionTitle"></div>
+      <div class="caption-meta" id="captionMeta"></div>
+    </div>
+    <div class="nav-group">
+      <div class="counter" id="counter"></div>
+      <div class="arrows">
+        <button class="arrow-btn" id="btnPrev">&#8592;</button>
+        <button class="arrow-btn" id="btnNext">&#8594;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="thumbs" id="thumbs"></div>
+
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="hint" id="hint">Use arrow keys to navigate</div>
+
+<script>
+  const photos = [
+    { src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1800&auto=format&fit=crop&q=85', title: 'Mountain Mist', meta: 'Landscape' },
+    { src: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1800&auto=format&fit=crop&q=85', title: 'Lake Reflection', meta: 'Landscape' },
+    { src: 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1800&auto=format&fit=crop&q=85', title: 'Golden Hour', meta: 'Landscape' },
+    { src: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1800&auto=format&fit=crop&q=85', title: 'Misty Valley', meta: 'Landscape' },
+    { src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1800&auto=format&fit=crop&q=85', title: 'Portrait I', meta: 'Portrait' },
+    { src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1800&auto=format&fit=crop&q=85', title: 'Portrait II', meta: 'Portrait' },
+    { src: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=1800&auto=format&fit=crop&q=85', title: 'Portrait III', meta: 'Portrait' },
+    { src: 'https://images.unsplash.com/photo-1444927714506-8492d94b4e3d?w=1800&auto=format&fit=crop&q=85', title: 'Forest Path', meta: 'Nature' },
+    { src: 'https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=1800&auto=format&fit=crop&q=85', title: 'Wildflowers', meta: 'Nature' },
+    { src: 'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=1800&auto=format&fit=crop&q=85', title: 'City Lights', meta: 'Street' },
+    { src: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1800&auto=format&fit=crop&q=85', title: 'Urban Walk', meta: 'Street' },
+    { src: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1800&auto=format&fit=crop&q=85', title: 'Night Streets', meta: 'Street' },
+  ];
+
+  const slidesEl = document.getElementById('slides');
+  const thumbsEl = document.getElementById('thumbs');
+  const captionTitle = document.getElementById('captionTitle');
+  const captionMeta = document.getElementById('captionMeta');
+  const counterEl = document.getElementById('counter');
+  const progressFill = document.getElementById('progressFill');
+  const hint = document.getElementById('hint');
+
+  let current = 0;
+  let slides = [];
+  let thumbEls = [];
+
+  // Build slides
+  photos.forEach((p, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide';
+    slide.innerHTML = `<img src="${p.src}" alt="${p.title}" />`;
+    slidesEl.appendChild(slide);
+    slides.push(slide);
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    thumb.innerHTML = `<img src="${p.src.replace('w=1800', 'w=120')}" alt="${p.title}" loading="lazy" />`;
+    thumb.addEventListener('click', () => goTo(i));
+    thumbsEl.appendChild(thumb);
+    thumbEls.push(thumb);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    thumbEls[current].classList.remove('active');
+    current = (n + photos.length) % photos.length;
+    slides[current].classList.add('active');
+    thumbEls[current].classList.add('active');
+    updateUI();
+  }
+
+  function updateUI() {
+    const p = photos[current];
+    captionTitle.textContent = p.title;
+    captionMeta.textContent = p.meta;
+    counterEl.textContent = `${String(current + 1).padStart(2,'0')} / ${String(photos.length).padStart(2,'0')}`;
+    progressFill.style.width = `${((current + 1) / photos.length) * 100}%`;
+  }
+
+  document.getElementById('btnNext').addEventListener('click', () => goTo(current + 1));
+  document.getElementById('btnPrev').addEventListener('click', () => goTo(current - 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+  });
+
+  // Swipe support
+  let touchX = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1));
+    touchX = null;
+  });
+
+  // Fade out keyboard hint after 3s
+  setTimeout(() => { hint.style.opacity = '0'; }, 3000);
+
+  // Init
+  goTo(0);
+</script>
+</body>
+</html>
